@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal de Jogos Acessíveis - Aprenda Brincando</title>
+    <style>
+        /* Estilos focados em alto contraste e legibilidade */
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #121212;
+            color: #FFFFFF;
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        header {
+            text-align: center;
+            border-bottom: 3px solid #00FFCC;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            color: #00FFCC;
+            font-size: 2.5rem;
+        }
+
+        main {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .Instrucoes {
+            background-color: #1E1E1E;
+            border-left: 5px solid #FFCC00;
+            padding: 15px;
+            margin-bottom: 30px;
+        }
+
+        .grid-jogos {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        .card-jogo {
+            background-color: #1E1E1E;
+            border: 2px solid #FFFFFF;
+            border-radius: 8px;
+            padding: 20px;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        /* Destaque visual e de leitor de tela para quando o elemento for focado pelo Teclado (Tab) */
+        .card-jogo:focus-within, .card-jogo:hover {
+            border-color: #00FFCC;
+            outline: 3px solid #00FFCC;
+            transform: scale(1.02);
+        }
+
+        .btn-jogar {
+            display: inline-block;
+            background-color: #00FFCC;
+            color: #000000;
+            padding: 12px 24px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 1.2rem;
+            border-radius: 4px;
+            margin-top: 15px;
+        }
+
+        .btn-jogar:focus {
+            outline: 4px solid #FFCC00;
+        }
+
+        /* Link de atalho invisível para leitores de tela pularem direto para o conteúdo */
+        .pular-conteudo {
+            position: absolute;
+            top: -100px;
+            left: 0;
+            background: #FFCC00;
+            color: #000;
+            padding: 10px;
+            z-index: 100;
+        }
+        .pular-conteudo:focus {
+            top: 0;
+        }
+    </style>
+</head>
+<body>
+
+    <a href="#conteudo-principal" class="pular-conteudo">Pular para o conteúdo principal</a>
+
+    <header role="banner">
+        <h1>Portal de Jogos Educativos Acessíveis</h1>
+        <p>Todos os nossos jogos são baseados em comandos de voz, áudio 3D e uso do teclado.</p>
+    </header>
+
+    <main id="conteudo-principal" role="main">
+        
+        <section class="instrucoes" aria-labelledby="titulo-instrucoes">
+            <h2 id="titulo-instrucoes">Como Navegar:</h2>
+            <p>Use a tecla <strong>TAB</strong> para alternar entre os jogos disponíveis e a tecla <strong>ENTER</strong> para iniciar o jogo escolhido. Recomendamos o uso de fones de ouvido para uma melhor experiência de áudio.</p>
+        </section>
+
+        <section aria-label="Lista de Jogos Disponíveis" class="grid-jogos">
+            
+            <article class="card-jogo">
+                <h3>1. Desafio Matemático Sonoro</h3>
+                <p><strong>Objetivo:</strong> Resolva operações matemáticas rápidas de soma e subtração. O jogo dita a conta em áudio e você responde usando o teclado numérico.</p>
+                <p><em>Foco pedagógico: Raciocínio lógico e matemática básica.</em></p>
+                <a href="jogo-matematica.html" class="btn-jogar" aria-label="Jogar Desafio Matemático Sonoro">Iniciar Jogo de Matemática</a>
+            </article>
+
+            <article class="card-jogo">
+                <h3>2. Caçador de Sons (Geografia)</h3>
+                <p><strong>Objetivo:</strong> Ouça sons característicos da fauna, flora e ambientes de diferentes biomas do Brasil e do mundo, e tente adivinhar o local correto.</p>
+                <p><em>Foco pedagógico: Geografia, biologia e percepção auditiva.</em></p>
+                <a href="jogo-sons.html" class="btn-jogar" aria-label="Jogar Caçador de Sons">Iniciar Caçador de Sons</a>
+            </article>
+
+            <article class="card-jogo">
+                <h3>3. Soletrando às Cegas</h3>
+                <p><strong>Objetivo:</strong> O jogo dita uma palavra e o seu significado. O jogador deve usar o teclado para soletrar a palavra corretamente dentro do tempo.</p>
+                <p><em>Foco pedagógico: Língua Portuguesa, vocabulário e ortografia.</em></p>
+                <a href="jogo-soletrando.html" class="btn-jogar" aria-label="Jogar Soletrando às Cegas">Iniciar Soletrando</a>
+            </article>
+
+        </section>
+    </main>
+
+    <footer style="margin-top: 5px; text-align: center; padding: 20px; color: #888;" role="contentinfo">
+        <p>© 2026 Portal de Jogos Acessíveis. Desenvolvido com foco em inclusão.</p>
+    </footer>
+
+</body>
+</html>

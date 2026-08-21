@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Soletrando às Cegas - Portal de Jogos Acessíveis</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #121212;
+            color: #FFFFFF;
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        header {
+            text-align: center;
+            border-bottom: 3px solid #00FFCC;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+        h1 { color: #00FFCC; font-size: 2.2rem; }
+        main { max-width: 600px; margin: 0 auto; text-align: center; }
+        .box-jogo {
+            background-color: #1E1E1E;
+            border: 2px solid #FFFFFF;
+            border-radius: 8px;
+            padding: 30px;
+        }
+        .btn {
+            display: inline-block;
+            background-color: #00FFCC;
+            color: #000000;
+            padding: 12px 24px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            border-radius: 4px;
+            border: none;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+        .btn:focus { outline: 4px solid #FFCC00; }
+        .input-soletrar {
+            font-size: 1.8rem;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            width: 80%;
+            text-align: center;
+            background-color: #000;
+            color: #FFF;
+            border: 2px solid #FFF;
+            border-radius: 4px;
+            padding: 10px;
+            margin-top: 20px;
+        }
+        .input-soletrar:focus { outline: 4px solid #00FFCC; }
+        .voltar { display: block; margin-top: 30px; color: #00FFCC; font-size: 1.1rem; text-decoration: none;}
+        .significado { font-style: italic; color: #FFCC00; margin: 15px 0; font-size: 1.2rem;}
+    </style>
+</head>
+<body>
+
+    <header role="banner">
+        <h1>Soletrando às Cegas</h1>
+        <p>Ouça a palavra e seu significado. Cada letra digitada será falada em voz alta antes de você confirmar.</p>
+    </header>
+
+    <main role="main">
+        <div class="box-jogo">
+            <button id="btn-ouvir" class="btn">Ouvir Palavra</button>
+            
+            <div id="area-entrada" style="display:none; margin-top: 20px;">
+                <div id="significado" class="significado" aria-live="polite"></div>
+                
+                <form id="form-soletrar" autocomplete="off">
+                    <label for="palavra-usuario" style="display:block; font-size:1.1rem;">Digite a palavra letra por letra:</label>
+                    <input type="text" id="palavra-usuario" class="input-soletrar" required>
+                    <br>
+                    <button type="submit" class="btn">Confirmar Ortografia</button>
+                </form>
+            </div>
+            
+            <div id="placar" style="margin-top:20px; font-size:1.2rem; color:#888;">Pontuação: 0</div>
+        </div>
+
+        <a href="index.html" class="voltar">Voltar ao Portal de Jogos</a>
+    </main>
+
+    <script>
+        // Dicionário expandido com mais 6 palavras focadas em ortografia
+        const dicionario = [
+            { palabra: "EXCEÇÃO", significado: "Aquilo que desvia da regra geral ou padrão." },
+            { palabra: "CASA", significado: "Lugar de moradia, habitação." },
+            { palabra: "COMPREENSÃO", significado: "Ato de entender, perceber o sentido de algo." },
+            { palabra: "CONSCIENTE", significado: "Que tem conhecimento de suas próprias ações e da realidade." },
+            { palabra: "ANSIEDADE", significado: "Aflição, angústia ou desejo intenso por algo." },
+            { palabra: "COMPANHIA", significado: "Ato de estar junto, acompanhamento ou presença de alguém." },
+            { palabra: "PRIVILÉGIO", significado: "Vantagem, direito exclusivo ou benefício concedido a alguém." },
+            { palabra: "FASCÍNIO", significado: "Atração intensa, encanto ou admiração profunda." },
+            { palabra: "PROSPOPOPEIA", significado: "Figura de linguagem que atribui sentimentos humanos a seres inanimados." },
+            { palabra: "RESCISAO", significado: "Ato de anular, cancelar ou romper um contrato." }
+        ];
+
+        let atual = {};
+        let pontuacao = 0;
+        let tamanhoAnterior = 0;
+
+        const btnOuvir = document.getElementById('btn-ouvir');
+        const areaEntrada = document.getElementById('area-entrada');
+        const significadoEl = document.getElementById('significado');
+        const inputUsuario = document.getElementById('palavra-usuario');
+        const form = document.getElementById('form-soletrar');
+        const placarEl = document.getElementById('placar');
+
+        function tocarSomAcao(tipo) {
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContext) return;
+            const ctx = new AudioContext();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+
+            if (tipo === 'digitando') {
+                osc.frequency.setValueAtTime(500, ctx.currentTime);
+                gain.gain.setValueAtTime(0.03, ctx.currentTime);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.04);
+            } else if (tipo === 'acerto') {
+                osc.frequency.setValueAtTime(587.33, ctx.currentTime);
+                osc.frequency.setValueAtTime(880, ctx.currentTime + 0.1);
+                gain.gain.setValueAtTime(0.1, ctx.currentTime);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.25);
+            } else if (tipo === 'erro') {
+                osc.frequency.setValueAtTime(220, ctx.currentTime);
+                osc.frequency.linearRampToValueAtTime(110, ctx.currentTime + 0.3);
+                gain.gain.setValueAtTime(0.1, ctx.currentTime);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.35);
+            }
+        }
+
+        function falar(texto, aoTerminar) {
+            window.speechSynthesis.cancel();
+            const fala = new SpeechSynthesisUtterance(texto);
+            fala.lang = 'pt-BR';
+            
+            if (aoTerminar) {
+                fala.onend = aoTerminar;
+            }
+            
+            window.speechSynthesis.speak(fala);
+        }
+
+        function novaPalavra() {
+            const indice = Math.floor(Math.random() * dicionario.length);
+            atual = dicionario[indice];
+            significadoEl.textContent = `Significado: ${atual.significado}`;
+            inputUsuario.value = '';
+            tamanhoAnterior = 0;
+            areaEntrada.style.display = 'block';
+            
+            falar("A palavra está pronta. Clique em Ouvir Palavra para começar.");
+        }
+
+        function normalizar(str) {
+            return str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().trim();
+        }
+
+        inputUsuario.addEventListener('input', (e) => {
+            tocarSomAcao('digitando');
+            const textoAtual = inputUsuario.value;
+
+            if (textoAtual.length > tamanhoAnterior) {
+                const ultimaLetra = textoAtual.charAt(textoAtual.length - 1).toUpperCase();
+                falar(ultimaLetra);
+            } else if (textoAtual.length < tamanhoAnterior) {
+                falar("Apagou");
+            }
+            
+            tamanhoAnterior = textoAtual.length;
+        });
+
+        btnOuvir.addEventListener('click', () => {
+            falar(`A palavra é: ${atual.palavra}. Significado: ${atual.significado}.`);
+            inputUsuario.focus();
+        });
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            let resposta = normalizar(inputUsuario.value);
+            let correta = normalizar(atual.palavra);
+
+            inputUsuario.disabled = true;
+
+            if(resposta === correta) {
+                pontuacao++;
+                tocarSomAcao('acerto');
+                
+                falar("Parabéns! Soletrado perfeitamente.", () => {
+                    inputUsuario.disabled = false;
+                    setTimeout(novaPalavra, 800);
+                });
+            } else {
+                tocarSomAcao('erro');
+                
+                let soletrado = atual.palavra.split('').join(' ');
+                falar(`Incorreto. A grafia correta é: ${soletrado}`, () => {
+                    inputUsuario.disabled = false;
+                    setTimeout(novaPalavra, 800);
+                });
+            }
+
+            placarEl.textContent = `Pontuação: ${pontuacao}`;
+        });
+
+        btnOuvir.addEventListener('mouseenter', () => falar("Botão: Ouvir Palavra"));
+        btnOuvir.addEventListener('focus', () => falar("Botão: Ouvir Palavra"));
+
+        novaPalavra();
+    </script>
+</body>
+</html>

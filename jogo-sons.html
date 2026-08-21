@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Caçador de Sons - Portal de Jogos Acessíveis</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #121212;
+            color: #FFFFFF;
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        header {
+            text-align: center;
+            border-bottom: 3px solid #00FFCC;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+        h1 { color: #00FFCC; font-size: 2.2rem; }
+        main { max-width: 600px; margin: 0 auto; text-align: center; }
+        .box-jogo {
+            background-color: #1E1E1E;
+            border: 2px solid #FFFFFF;
+            border-radius: 8px;
+            padding: 30px;
+        }
+        .btn {
+            display: inline-block;
+            background-color: #00FFCC;
+            color: #000000;
+            padding: 12px 24px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            border-radius: 4px;
+            border: none;
+            cursor: pointer;
+            margin: 10px;
+            width: 80%;
+        }
+        .btn:focus { outline: 4px solid #FFCC00; }
+        .btn-opcoes { background-color: #121212; color: #FFF; border: 2px solid #FFF; }
+        .btn-opcoes:focus, .btn-opcoes:hover { border-color: #00FFCC; background-color: #1E1E1E; }
+        .voltar { display: block; margin-top: 30px; color: #00FFCC; font-size: 1.1rem; text-decoration: none;}
+    </style>
+</head>
+<body>
+
+    <header role="banner">
+        <h1>Caçador de Sons (Geografia)</h1>
+        <p>Passe o mouse ou use o TAB nas opções para ouvir os nomes antes de clicar.</p>
+    </header>
+
+    <main role="main">
+        <div class="box-jogo">
+            <button id="btn-ouvir" class="btn">Ouvir Descrição do Som</button>
+            
+            <div id="opcoes" style="margin-top:30px;">
+                </div>
+            <div id="placar" style="margin-top:20px; font-size:1.2rem; color:#888;">Pontuação: 0</div>
+        </div>
+
+        <a href="index.html" class="voltar">Voltar ao Portal de Jogos</a>
+    </main>
+
+    <script>
+        const dadosSons = [
+            { dica: "O som traz o barulho constante de chuva caindo em folhas largas, somado ao canto agudo do gavião-real.", resposta: "Amazônia" },
+            { dica: "O som imita o vento forte passando por arbustos secos e galhos retorcidos, com estalos no solo seco.", resposta: "Caatinga" },
+            { dica: "O som reproduz o barulho de águas calmas se movendo, misturado ao rugido baixo de uma onça-pintada e o bater de asas de tuiuiús.", resposta: "Pantanal" },
+            { dica: "O som traz o forte barulho das ondas do mar quebrando nas rochas e o vento litorâneo.", resposta: "Zona Costeira" }
+        ];
+
+        const biomas = ["Amazônia", "Caatinga", "Pantanal", "Zona Costeira"];
+        let rodadaAtual = {};
+        let pontuacao = 0;
+
+        const btnOuvir = document.getElementById('btn-ouvir');
+        const opcoesContainer = document.getElementById('opcoes');
+        const placarEl = document.getElementById('placar');
+
+        function tocarSom(sucesso) {
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContext) return;
+            const ctx = new AudioContext();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+
+            if (sucesso) {
+                osc.frequency.setValueAtTime(587.33, ctx.currentTime);
+                osc.frequency.setValueAtTime(880, ctx.currentTime + 0.1);
+                gain.gain.setValueAtTime(0.1, ctx.currentTime);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.25);
+            } else {
+                osc.frequency.setValueAtTime(220, ctx.currentTime);
+                osc.frequency.linearRampToValueAtTime(110, ctx.currentTime + 0.3);
+                gain.gain.setValueAtTime(0.1, ctx.currentTime);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.35);
+            }
+        }
+
+        function falar(texto) {
+            window.speechSynthesis.cancel();
+            const fala = new SpeechSynthesisUtterance(texto);
+            fala.lang = 'pt-BR';
+            window.speechSynthesis.speak(fala);
+        }
+
+        function novaRodada() {
+            const indice = Math.floor(Math.random() * dadosSons.length);
+            rodadaAtual = dadosSons[indice];
+            falar("Novo som disponível. Passe o mouse sobre as opções para ouvir.");
+            montarLayout();
+        }
+
+        function montarLayout() {
+            opcoesContainer.innerHTML = '';
+            biomas.forEach(bioma => {
+                const btn = document.createElement('button');
+                btn.className = 'btn btn-opcoes';
+                btn.textContent = bioma;
+                btn.setAttribute('aria-label', `Opção: ${bioma}`);
+                
+                // EVENTO: Fala o nome do bioma ao passar o mouse
+                btn.addEventListener('mouseenter', () => {
+                    falar(bioma);
+                });
+
+                // EVENTO: Fala o nome do bioma ao selecionar com o teclado (TAB)
+                btn.addEventListener('focus', () => {
+                    falar(bioma);
+                });
+
+                // EVENTO: Confirma a resposta no clique
+                btn.addEventListener('click', () => verificarResposta(bioma));
+                
+                opcoesContainer.appendChild(btn);
+            });
+        }
+
+        function verificarResposta(selecionado) {
+            if(selecionado === rodadaAtual.resposta) {
+                pontuacao++;
+                tocarSom(true);
+                falar("Muito bem! Você acertou.");
+            } else {
+                tocarSom(false);
+                falar(`Incorreto. Esse som pertence à ${rodadaAtual.resposta}.`);
+            }
+            placarEl.textContent = `Pontuação: ${pontuacao}`;
+            setTimeout(novaRodada, 2500);
+        }
+
+        btnOuvir.addEventListener('click', () => {
+            falar(rodadaAtual.dica + " ... Qual é o bioma correspondente?");
+        });
+
+        // Adiciona leitura por voz também nos botões principais de controle ao passar o mouse
+        btnOuvir.addEventListener('mouseenter', () => falar("Botão: Ouvir Descrição do Som"));
+        btnOuvir.addEventListener('focus', () => falar("Botão: Ouvir Descrição do Som"));
+
+        novaRodada();
+    </script>
+</body>
+</html>
